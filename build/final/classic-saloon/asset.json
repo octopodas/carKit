@@ -1,0 +1,167 @@
+{
+  "title": "Classic Saloon",
+  "bytes": 4105064,
+  "triangles": 269362,
+  "primitives": 81,
+  "materials": [
+    "Brake disc steel",
+    "Brass fittings",
+    "Engine block alloy",
+    "Headlamp bowl chrome",
+    "Headlamp lens",
+    "Indicator amber lens",
+    "Instrument faces",
+    "Lamp bulb chrome",
+    "Mirror glass chrome",
+    "Polished chrome",
+    "Tail lamp ruby lens",
+    "Traffic glazing",
+    "Traffic paint",
+    "Trim vertex colour",
+    "Tyre rubber",
+    "Tyre tread groove",
+    "Wheel silver paint",
+    "Wheel silver steel"
+  ],
+  "meshopt": true,
+  "metres": {
+    "length": 4.029999732971191,
+    "width": 1.6497845954204617,
+    "height": 1.41958598678658,
+    "wheelbase": 2.4199999570846558,
+    "ground": -4.203617572784424e-05
+  },
+  "nodes": {
+    "body": {
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "front_left": {
+      "pivot": [
+        -0.8360000848770142,
+        0.7900000214576721,
+        0.7899999618530273
+      ],
+      "hinge_axis": [
+        0,
+        -1,
+        0
+      ],
+      "hinge_angle": 1.13
+    },
+    "front_right": {
+      "pivot": [
+        -0.8359999656677246,
+        0.7900000214576721,
+        -0.7900000810623169
+      ],
+      "hinge_axis": [
+        0,
+        1,
+        0
+      ],
+      "hinge_angle": 1.13
+    },
+    "hood": {
+      "pivot": [
+        -1.905992865562439,
+        0.8068041801452637,
+        0
+      ],
+      "hinge_axis": [
+        0,
+        0,
+        1
+      ],
+      "hinge_angle": 1.117
+    },
+    "rear_left": {
+      "pivot": [
+        0.07399996370077133,
+        0.7900000214576721,
+        0.7900000214576721
+      ],
+      "hinge_axis": [
+        0,
+        -1,
+        0
+      ],
+      "hinge_angle": 1.13
+    },
+    "rear_right": {
+      "pivot": [
+        0.0740000382065773,
+        0.7900000214576721,
+        -0.7900000214576721
+      ],
+      "hinge_axis": [
+        0,
+        1,
+        0
+      ],
+      "hinge_angle": 1.13
+    },
+    "steering_wheel": {
+      "pivot": [
+        -0.5180000066757202,
+        0.8899999856948853,
+        0.32499995827674866
+      ],
+      "steering_axis": [
+        0.8775825618903728,
+        0.479425538604203,
+        0
+      ]
+    },
+    "trunk": {
+      "pivot": [
+        1.3356382846832275,
+        0.9446940422058105,
+        -0.0002876214566640556
+      ],
+      "hinge_axis": [
+        0,
+        0,
+        1
+      ],
+      "hinge_angle": 1.274
+    },
+    "wheel_FL": {
+      "pivot": [
+        -1.409999966621399,
+        0.28999999165534973,
+        0.6649999618530273
+      ]
+    },
+    "wheel_FR": {
+      "pivot": [
+        -1.409999966621399,
+        0.28999999165534973,
+        -0.6650000810623169
+      ]
+    },
+    "wheel_RL": {
+      "pivot": [
+        1.0099999904632568,
+        0.28999999165534973,
+        0.6500000357627869
+      ]
+    },
+    "wheel_RR": {
+      "pivot": [
+        1.0099999904632568,
+        0.28999999165534973,
+        -0.6499999165534973
+      ]
+    }
+  },
+  "shadow": {
+    "shadow_width": 4.629999732971191,
+    "shadow_length": 2.14979887008667,
+    "shadow_x": 0,
+    "shadow_z": 0
+  }
+}

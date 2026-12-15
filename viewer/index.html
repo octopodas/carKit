@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carKit · Vehicle workshop</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 42 23" width="38" aria-hidden="true"><path fill="currentColor" d="M0 22 12 1h7L7 22zm11 0L23 1h7L18 22zm11 0L34 1h7L29 22z"/></svg>carKit</div>
+  <label class="picker"><span class="caption">Workshop</span><select id="models" aria-label="Select model"><option>Loading…</option></select></label>
+  <button id="create" class="primary"><b>＋</b> New model</button>
+</header>
+<div id="job" role="status" hidden></div>
+<main>
+  <section id="stage" aria-label="3D model">
+    <div class="stamp caption"><i></i><span id="mode">Preview</span></div>
+    <div class="tools">
+      <button id="wire" aria-pressed="false" title="Wireframe" aria-label="Wireframe"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M3 17l9-15 9 15z"/></svg></button>
+      <button id="grid" aria-pressed="false" title="Ground grid" aria-label="Ground grid"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18m6-18v18"/></svg></button>
+      <button id="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+    </div>
+    <canvas aria-label="Drag to rotate, scroll to zoom"></canvas>
+    <div id="status" role="status">Loading workshop…</div>
+    <nav aria-label="Camera">
+      <button data-view="studio" aria-pressed="true">Studio</button>
+      <button data-view="side">Side</button>
+      <button data-view="front">Front</button>
+      <button data-view="rear">Rear</button>
+      <button data-view="top">Top</button>
+    </nav>
+    <footer><span>Drag to orbit · Scroll to zoom · Right-drag to pan</span><span id="scale"></span></footer>
+  </section>
+  <aside>
+    <div id="info" hidden>
+      <div class="caption" id="code"></div>
+      <h1 id="title"></h1>
+      <section><h2>Dimensions <small>mm</small></h2><dl id="dims"></dl></section>
+      <section><h2>Panels <button id="closeall">Close all</button></h2><div id="panels"></div></section>
+      <section><h2>Geometry</h2><dl id="stats"></dl></section>
+      <section><h2>Download</h2><div id="links"></div></section>
+    </div>
+    <p id="empty" hidden>Create a model to start your workshop.</p>
+  </aside>
+</main>
+<dialog id="modal">
+  <form id="new">
+    <div class="caption">carKit / Road car</div><h1>New model</h1>
+    <button id="cancel" type="button" aria-label="Cancel">×</button>
+    <label>Name<input name="title" required maxlength="64" placeholder="e.g. Alpine GT" autofocus></label>
+    <label>Folder ID<input name="id" required maxlength="63" pattern="[a-z0-9][a-z0-9_\-]*" placeholder="alpine-gt"></label>
+    <label>Starting body<select name="style"></select></label>
+    <label>Body colour<input type="color" name="paint" value="#20665f"></label>
+    <div id="measurements"></div>
+    <p>Dimensions in metres. Blender will create editable source files and two GLB exports on this computer.</p>
+    <div id="error" role="alert"></div>
+    <button type="submit" class="primary">Build model ↗</button>
+  </form>
+</dialog>
+<script type="module" src="/app.js"></script>
+</body></html>

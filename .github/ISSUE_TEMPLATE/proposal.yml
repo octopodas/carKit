@@ -1,0 +1,32 @@
+name: New car or feature
+description: Propose a car, tool or improvement before you build it
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to add?
+      description: For a car, give the exact model, year and body style.
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: What would it help you do?
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: For a car, link to your drawings and measurements. Please link to photos instead of uploading other people's images.
+  - type: dropdown
+    id: work
+    attributes:
+      label: Do you plan to work on it?
+      options:
+        - Yes, I'd like to open a pull request
+        - Yes, with some guidance
+        - No, I'm suggesting it for someone else
+    validations:
+      required: true

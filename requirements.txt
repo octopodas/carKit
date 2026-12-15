@@ -1,0 +1,4 @@
+# Optional reference, diagnostic and texture tools for system Python.
+numpy>=1.26,<3
+Pillow>=10.2,<13
+matplotlib>=3.8,<4

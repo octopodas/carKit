@@ -1,0 +1,40 @@
+name: Bug report
+description: Something fails, looks wrong or doesn't match the docs
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include what you expected instead. Screenshots help with geometry and viewer problems.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. python3 car.py new test --style hatch
+        2. python3 car.py build test --draft
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of python3 car.py doctor
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system
+      placeholder: Ubuntu 24.04
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Error message or build log
+      description: Builds started in the browser write build/<id>.log. Remove personal paths before pasting.
+      render: text

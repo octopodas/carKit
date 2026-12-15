@@ -1,0 +1,10 @@
+{
+  "title": "Classic Saloon",
+  "paint": "#5084a9",
+  "dimensions": {
+    "length": 4.030,
+    "width": 1.625,
+    "height": 1.420,
+    "wheelbase": 2.420
+  }
+}
