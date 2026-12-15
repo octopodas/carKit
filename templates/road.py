@@ -19,6 +19,7 @@ AXLE_F, AXLE_R = -D['wheelbase']/2, D['wheelbase']/2
 TRACK_F = TRACK_R = D['track']
 WHEEL_R, TYRE_W = D['wheel_radius'], D['tyre_width']
 WHEEL_TILT = .5
+PILLAR_BEND = .08  # share of the cabin height rounded at the waist and at the roof
 GLASS_REGIONS = ('window','wind','quarter','rear')
 ORIENT = -math.pi/2
 
@@ -32,6 +33,14 @@ def loft():
     def ring(start, end, breadth, height, radius, exponent=4):
         return level(start*L, (start+radius)*L, (end-radius)*L, end*L,
                      breadth*W/2, height*H, nf=exponent, nr=exponent)
+    waist = np.array((a, b, .931, .642, .066))
+    roof = np.array((c, d, .767, .943, .055))
+    crown = np.array((c+.025, d-.025, .631, .987, .05))
+    # Every value changes at the same rate from waist to roof, so the pillars are
+    # straight. The rings near each end keep the bends close to the waist and roof.
+    low, middle, high = [waist+(roof-waist)*f for f in (PILLAR_BEND, .5, 1-PILLAR_BEND)]
+    # Round the roof edge instead of passing through its sharp corner.
+    edge = (high + 2*roof + (roof+crown)/2)/4
     return ck.Body([
         pole(0, .118*H),
         ring(-.455, .455, .82, .125, .085),
@@ -40,12 +49,21 @@ def loft():
         ring(-.5, .5, 1, .447, .062, 5),
         ring(-.478, .49, .99, .542, .068, 5),
         ring(-.415, .445, .964, .595, .076, 5),
-        ring(a, b, .931, .642, .066),
-        ring(.51*a+.49*c, .51*b+.49*d, .861, .809, .061),
-        ring(c, d, .767, .943, .055),
-        ring(c+.025, d-.025, .631, .987, .05),
+        ring(*waist), ring(*low), ring(*middle), ring(*high),
+        ring(*edge),
+        ring(*crown),
         pole((c+d)*L/2, H)
     ])
+
+def cabin(outline):
+    """Map an outline drawn with the waist at 7, mid-window at 8 and roof edge at 9
+    onto the rings in loft(). Values above the roof edge shift with it."""
+    points = np.array(ck.resample_closed(outline, .02))
+    rise = np.interp(points[:,1], [7,8,9], [0,.555,1])
+    level = 7 + np.interp(rise, [0,PILLAR_BEND,.5,1-PILLAR_BEND,1], range(5))
+    t = points[:,1]
+    points[:,1] = np.where(t<7, t, np.where(t>9, t+2, level))
+    return [tuple(p) for p in points]
 
 def cut(cutter):
     for y in (AXLE_F, AXLE_R):
@@ -56,11 +74,11 @@ def cut(cutter):
     # First matching cut wins. Windows sit inside the door outline.
     def panel(label, bounds, radius=.12):
         u, v, s, t = bounds
-        cutter.add_param(label, ck.rounded_poly([(u,v),(s,v),(s,t),(u,t)], radius))
-    panel('wind', (-.25,7.11,2.77,8.94))
-    panel('rear', (9.21,7.11,12.25,8.94))
-    panel('window', (3.91,7.13,6.17,8.95))
-    panel('quarter', (6.51,7.13,8.30,8.95))
+        cutter.add_param(label, cabin(ck.rounded_poly([(u,v),(s,v),(s,t),(u,t)], radius)))
+    panel('wind', (-.25,7.15,2.77,8.78))
+    panel('rear', (9.21,7.15,12.25,8.78))
+    panel('window', (3.91,7.16,6.17,8.78))
+    panel('quarter', (6.51,7.16,8.30,8.78))
     panel('head', (1.29,3.83,2.49,4.52))
     panel('tail', (9.46,3.99,10.93,4.62))
     panel('grille', (-.1,3.30,1.08,4.47))
@@ -80,12 +98,13 @@ def cut(cutter):
     corners = [(mid[0],2.54), (6.33,2.54), (6.33,9.20), (3.57,9.20)]
     shape = ck.rounded_poly(corners + list(zip(mid[:0:-1],t[:0:-1])),
                             [.08,.12,.12,.12]+[0]*(len(t)-1))
+    shape = cabin(shape)
     cutter.add_param('door', shape, grow=-.0025)
     cutter.add_param('gap', shape, grow=.0025)
 
 def build(M):
     b = loft()
-    cutter = ck.Cutter(b, grid=.006, spacing=.050, min_spacing=.012, metric='local')
+    cutter = ck.Cutter(b, grid=.006, spacing=.035, min_spacing=.012, metric='local')
     cut(cutter)
     dom, tris, labels = cutter.triangulate()
     groups, parts = defaultdict(list), defaultdict(list)
