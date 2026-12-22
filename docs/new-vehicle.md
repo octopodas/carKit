@@ -24,6 +24,7 @@ Start with a verified wheelbase and a clear side view showing both hubs and the 
 | --- | --- | --- |
 | Essential | `side-left.jpg`, `side-right.jpg`, `front.jpg`, `rear.jpg` | Level camera, complete silhouette, straight wheels, minimal wide-angle distortion |
 | Essential | `front-three-quarter.jpg`, `rear-three-quarter.jpg` | Shoulder curvature, corner radii, glass depth and overhangs |
+| Very high | `reflections-side.jpg`, `reflections-rear.jpg` | Clean paint in an open place, with the horizon or skyline mirrored along the doors and wings. These show how far each panel curves, which outlines cannot |
 | Very high | `blueprint.png`, `top.jpg`, `brochure.pdf` | Dimensioned elevations, plan shape and factory equipment |
 | Very high | `dashboard.jpg`, `steering-wheel.jpg`, `seats.jpg`, `door-cards.jpg` | Instruments, controls, upholstery seams and interior colours |
 | Very high | `wheel.jpg`, `lights.jpg`, `badges.jpg` | Tyre markings, spoke or slot count, lens patterns and lettering |

@@ -1,7 +1,7 @@
 # Diagnosing a car's look: causes, measurements and the numbers so far
 
-Most numbers come from three test cars that aren't in this repository: a mid-engined coupe, a small van and an open
-roadster. Use them to judge what a good or bad result looks like, not as targets for your car. Numbers without a name
+Most numbers come from four test cars that aren't in this repository: a mid-engined coupe, a small van, an open roadster
+and a four-door concept. Use them to judge what a good or bad result looks like, not as targets for your car. Numbers without a name
 are the coupe's, measured 2026-10-10 with the scripts in `tools/` (cut triangles are the cutter's, before details;
 exported totals are the GLB's).
 
@@ -150,3 +150,30 @@ ramp's second difference hopping 135° → 141° over 0.52 → 0.745 m). 2400 si
 half-degree meridians changed nothing; turning the planes with the edge put the ramp on 135–137° at
 every level and the column of rings down the edge went. Loops remain where the edge meets the crest's shelf (y .55,
 z .73), the same place as the triangles over 100 mrad: the C1 loft's bend, not the mesh.
+
+## 7. The four-door concept: a body fitted to reflections (2026-12-22)
+
+The complaint was that the doors looked flat beside the photographs, where they are convex and flow into flared rear
+arches. The old body was stacked analytic patches with local bumps. The new one is two cubic B-spline sheets, body and
+glass, with the panels cut from them. Nine cameras were solved together. Three views were kept
+out of the reflection fit and compared by eye afterwards.
+
+**What reflections added.** The skyline mirrored in the doors should sit near 5°, whichever point is taken:
+
+| Flank correction | Traced lines | Mirrored skyline on the doors | On the haunch |
+|---|---|---|---|
+| fitted to lines and shading | within about 2 mm, 4–5.5 at the tops of the shut lines | 5 to 11° | −3 to 6° |
+| fitted to reflections and outlines as well | within about 2 mm | 4 to 7° | −1 to 6° |
+
+In a second photograph the edge of the tarmac should reflect at −3.2°. The final doors give −3.2 to −4.3°. That view is
+slanted, so 1° of tilt moves the reflection only 0.5 to 0.6° and the worst point is about 2° of surface angle out.
+
+**Net spacing.** The body net's 0.32 m spacing was too coarse for the haunch. A correction grid at 70 mm followed picking
+noise and rippled. At 140 × 110 mm, with smoothness asked of the finished surface, it was clean.
+
+**Result.** Shut lines and lips within about 2 mm. Outlines within about 4 mm, up to 7 mm near the top of the rear view. The
+photographs implied a car 63 mm longer than published, so the shape was fitted in their frame and mapped to size.
+
+**After the surface was right.** The new shut lines met the old hinges in 44 places, so the bonnet and
+hatch pivots, the hatch angle and several panel edges had to change. The last visible fault was the bumper corner beside the wheel. It took one shared edge for both parts, and the
+wheel opening's own turn-in carried down into the bumper, to close a 3 mm gap and a 2–3 mm tooth.

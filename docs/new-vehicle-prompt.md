@@ -40,7 +40,9 @@ validation when possible.
 
 Build a draft. Match the silhouette, stance, arches, roofline, shoulders,
 pillars, windscreen and glazing. Compare matching camera views and use
-silhouette overlays where practical. Correct discrepancies and rebuild.
+silhouette overlays where practical. Where a photograph shows the horizon
+mirrored in the paint, match the reflection too, since outlines cannot show
+how a panel curves. Correct discrepancies and rebuild.
 Check smooth reflections, consistent panel gaps and realistic edge thickness.
 
 If I requested a checkpoint, show the draft from the side, front and
