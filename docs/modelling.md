@@ -11,7 +11,7 @@ The build frame has **+Z up, −Y forward and +X on the left**. Place the road a
 | Hook in model.py | Contract |
 | --- | --- |
 | `materials()` | Return a dict of Blender materials. Begin with `finishes.materials((.1,.2,.3))` in linear RGB or provide your own. The optional paint override uses the paint key. |
-| `loft()` | Return the uncut surface for rapid diagnostic tools. Use the same surface factory in build(). |
+| `loft()` | Return the uncut surface for rapid diagnostic tools. Use the same surface factory in build(). The tools call it without arguments, so don't use this name for a helper. |
 | `build(M)` | Return the surface, parameter coordinates, labelled triangles and a dictionary mapping each part name to a list of mesh objects. |
 | `dress(b, dom, groups, parts, M)` | Add details to those lists, then return a dict with a build-space pivot for each assembly. The body defaults to the origin. |
 | `hinges()` | Optional dict of part names to glTF extras. For example `{'hatch': {'hinge_axis': [0,0,1], 'hinge_angle': 1.1}}`. Use a unit axis and a full-open angle in radians. A zero angle fixes the panel. |

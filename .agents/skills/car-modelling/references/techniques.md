@@ -1,7 +1,7 @@
 # Reference and surface techniques
 
-Use the current model ID, files and camera names when following these examples. The test coupe, van and roadster
-mentioned below aren't in this repository. Their numbers show what to expect.
+Use the current model ID, files and camera names when following these examples. The test coupe, van, roadster
+and four-door concept mentioned below aren't in this repository. Their numbers show what to expect.
 
 ## The loop that matters: skin_dev.py
 
@@ -84,6 +84,59 @@ python3 tools/silhouette_rows.py OUT/side-camera.json OUT/v1-side-model.png --en
   different distances gives the row, and their spread says how far to trust it. **Picking:** `pick_grid.py` crops a
   photograph with a labelled grid in its own pixels, and circles picks to check them.
 
+## Fitting a surface to reflections
+
+Outlines and shut lines say where a surface is. They say little about how it is angled between them, and that is what the
+eye reads in paint. When a door's outline is right but it still looks flat, measure its angle from what it mirrors.
+
+**1. Choose the photographs.** Look for one clear edge mirrored along the panel: the horizon, hilltops, the far edge of
+the tarmac. Hard sunlight or a cluttered street is harder to use. Keep two or three views out of the fit for checking.
+
+**2. Solve the cameras together** (`bundle.py`), then triangulate shut lines, lamp corners and lips from pairs of views.
+Pick pairs whose rays cross at a wide angle. Project each solved point into a photograph that did not help solve it.
+
+**3. Trace the mirrored edge** in pixels and find the surface point under each one (`cast_skin.py` on a car with the
+standard `loft()`). Then work out what that point reflects:
+
+```python
+def reflected(point, normal, camera):
+    """Elevation, in degrees above the horizon, of what the photograph sees mirrored at a point."""
+    d = point - camera; d = d / np.linalg.norm(d); n = normal / np.linalg.norm(normal)
+    r = d - 2 * (d @ n) * n
+    return np.degrees(np.arcsin(r[2]))
+```
+
+A distant edge has nearly one elevation, so every point on its reflection should give about the same number. The horizon
+is 0°, hilltops a few degrees above, the near ground below. If the value is unknown, read it where the section is already
+measured, such as beside a triangulated shut line, then use it elsewhere. Do not assume a nearby object has one elevation.
+
+Leaning the panel in or out moves the reflection by about `2·cos(a)` times as much, where `a` is the angle between the view
+ray and the surface normal. Seen square on, 1° of tilt moves it 2°. In one slanting view of a door it moved only 0.5 to
+0.6°, so a 1° miss there meant nearly 2° of surface error. Prefer the squarer view and weight the others down.
+
+**4. Fit everything at once.** Use one smooth surface across all the panels, a cubic B-spline net for example, and cut the
+panels from it afterwards. Fit it by least squares to the triangulated lines, the outlines and the reflection elevations.
+Reflections depend on the normal, so linearise them and repeat a few times. Penalise changes of curvature on the finished
+surface, not only on the correction being fitted. Loosen that penalty where the photographs show a real crease.
+
+**5. Add local shape as displacement** along the normal: a bonnet channel, a wing crease, the paint turning in at a wheel
+opening. Each must fade to zero smoothly in value and slope at every edge of its area.
+
+**6. Work in the photographs' frame.** Published sizes and photographs often disagree by several centimetres. Fit in the
+solved frame, then map the whole car to the target size with one smooth function, keeping the wheelbase exact. Keep its
+inverse for photo comparisons. Record which figure won and why.
+
+**7. Judge it in similar light.** Render through the solved cameras with a world that has the photograph's horizon height,
+ground and sky brightness, and a sun placed from the cast shadows. `render_cameras.py --render` always uses the studio
+HDRI: good for details, but its reflections cannot be compared with the photograph's. Write a small comparison script in the
+car's folder for this. Check stripes too (`model_look.py --look zebra`), since they show ripples that a soft sky hides.
+
+A car with its own surface still needs a `loft()` that takes no arguments. Return a small subclass of `carkit.Body` that
+sets `n` and `K` and overrides `eval(th, t)` and `normal(th, t)`; the tools use the rest unchanged. Without it `loft_dump.py`, `loft_shade.py` and `cast_skin.py`
+stop with an error. Do not reuse the name `loft` for a helper.
+
+[Section 7 of the diagnostics](diagnostics.md) has the figures from a car fitted this way.
+
 ## Symptom → cause → measure → fix
 
 | The user sees | Usual cause | Measure | Fix |
@@ -98,9 +151,31 @@ python3 tools/silhouette_rows.py OUT/side-camera.json OUT/v1-side-model.png --en
 | Flipped normals (errors of 1–3 rad) just above a level where the glasshouse starts | Levels sampled at their own side stations: shorter sides shear the lines up the body and fold the skin | `skin_dev --checks normals`: the worst triangles' (theta, t) | Sample every level on the same vertical planes |
 | Sawtooth along window bottoms and tops; the cut mesh zigzags where the dense surface is smooth; many slivers in the glass | Levels unevenly spaced (4 cm low down, 20 cm in the glasshouse): the Delaunay's one global scale squashes the sparse patches, and triangles bridge their seams | `error_map.py`: hot triangles straddle a level seam; glass p95 rises when only the lower levels changed | `Cutter(metric='local')` |
 | A part sits at the car's origin in the export | An assembly whose first piece is a primitive (`rbox`: its place is in the object transform) | `--near` on the saved `.blend` | Fixed in `carkit.set_origin` (2026-10-10) |
+| Outlines match, yet the body looks flat, slab-sided or generic | Nothing fixed the surface's angle between the traced lines | `reflected()` along a mirrored horizon | Fit the reflections with the outlines (section above) |
+| Soft ripples in a fitted panel | The correction's grid is finer than the picks are accurate, or only the correction was smoothed | Zebra, and curvature along the panel | Coarser grid, smoothness on the finished surface, fewer doubtful picks |
+| Specks, a tear or a sawtooth line in smooth paint | A displacement switches on abruptly, or its table disagrees with the surface it sits on | Print the displacement either side of the edge; cast a ray at the pixel | Fade it to zero smoothly; read its base height from the surface itself |
+| One dark vertex on clean paint | A wrong normal or an AO texel, not a dent | Cast a ray at the pixel, then `model_look.py --look ao,matcap` | Fix that normal or bake; leave the surface alone |
+| A dark mark that appears in one view only | Possibly a reflection of the car itself, such as its mirror | Reflect the view ray and see which part it hits | Leave it, or correct the slope there |
+| A crumpled corner or step where two lofted parts meet | Each part snapped to the other's nearest point, or computed the shared corner on its own | Close crop from two sides; largest gap between the edges | Give both parts the same edge points and stations, including the exact corner |
+| A flap or sliver that survives rebuilding the part | It belongs to another part | Cast a ray at the pixel and print the object's name | Fix the part named, often a leftover region of the cut |
+| Cabin or floor pieces swing with a door | A detail function left the wrong assembly selected | Open each panel; run the clearance check | Select the assembly explicitly at the start of each function |
 | A faceted highlight that no mesh change moves | Unknown (open): perhaps the reflected object, perhaps the 256 px probe | viewer shots with both meshes | Compare lighting environments |
 
 ## Hard-won lessons
+
+- **Good positions do not prove a good surface.** A correction to the four-door concept's flank followed its traced lines
+  within 2 mm along most of their length. The skyline it mirrored, which should have sat near 5°, ran up to 11° on the
+  doors and down to −3° on the haunch. Check reflections even when every measured point fits.
+- **One photograph cannot tell how far out a part sits.** A door mirror placed from a single view matched it exactly and
+  made the car 54 mm too wide. Place anything that stands off the body from two views, and check it in a third.
+- **A photograph that disagrees needs an explanation.** Check the line in the others before lowering its weight. The fault
+  may be the pick (a tyre edge taken for the paint, the far leg of a wheel arch for the near one) or that one camera.
+- **Fit a correction against the uncorrected surface.** A script that read its baseline from the exported file counted
+  the correction twice on its second run. Keep the raw and corrected surfaces separate by name.
+- **Moving a control point moves its neighbours.** Straightening a rear window that way dented the pillar beside it. Use a
+  displacement limited to the window.
+- **Straight lamp edges do not survive noisy triangulation.** Trace them in the squarest view and cast them onto the
+  finished surface, or fit a low-order curve through the points.
 
 - **An outline drawn in a view that sees its surface edge on is ill-conditioned.** The roadster's headlamp rims were
   traced on the front photograph and projected from the front, but the rim runs back over the pod's outer side and top,

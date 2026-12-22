@@ -1,6 +1,6 @@
 ---
 name: car-modelling
-description: Build and refine original game car assets in carKit from a brief, photographs, a drawing or measurements. Use for new vehicles, procedural geometry, body proportions, pivots, doors, wheels, materials, glass, smooth highlights, AO baking, Blender and GLB export, or visual validation.
+description: Build and refine original game car assets in carKit from a brief, photographs, a drawing or measurements. Use for new vehicles, procedural geometry, body proportions, pivots, doors, wheels, materials, glass, smooth highlights, matching the reflections and surface curvature in photographs, AO baking, Blender and GLB export, or visual validation.
 ---
 
 # Car modelling
@@ -14,6 +14,13 @@ Run from the carKit root. Use the local CLI and a fresh headless Blender process
 3. Establish real wheel centres, loaded radius, tracks, overhangs, floor height and roofline in metres. Cross-check the scale of each view separately. Compare the body alone, then wheel arches and shoulders, then openings, then trim. Take care with ambiguous silhouettes such as the roof hiding the shoulders. Use withheld angles for a second check.
 4. Choose `Body` for rings stacked from floor to roof, `SectionBody` for nose-to-tail sections, or a new surface with the same evaluation API. Wheel arches, doors, gaps and glazing share the surface. Keep hinges in the build frame and axes in the glTF frame. Separate wheels, steering, lids, doors and any moving parts. Test each side independently. Include a modelled cabin wherever an opening reveals it.
 5. Give the subject its own lights, reflectors, glazing, trim, vents, badges, tyres, rims, fasteners, instruments, cabin materials and exposed mechanics. Compare close views with the references. Reserve triangles for the silhouette and visible highlights. Use a decal atlas for printed markings. Align reflection bands on both sides of shut lines.
+
+## Refine an existing car
+
+1. Render the current build through the camera of the photo the user is judging it by, and put the two side by side. List every difference you see. A named example ("the doors look flat") usually stands for a wider fault.
+2. Copy an uncommitted car folder to a backup before rewriting it. Git cannot restore it.
+3. Find out whether the outline, the surface curvature or the finish is wrong. If outlines match and the car still looks flat, lumpy or generic, the curvature is wrong. Read [fitting a surface to reflections](references/techniques.md#fitting-a-surface-to-reflections) before editing. Replace stacked local corrections with one smooth surface when they are the cause.
+4. Fix the body surface first, then what is cut from it, then trim. Changing shut lines invalidates hinges, liners, seals and clearances, so check those again.
 
 ## Measure before the final bake
 
@@ -34,4 +41,6 @@ For body changes, compare a new tag with `--vs base`. Add `--zebra front3q,side 
 
 Build with `python3 car.py build <id> --preview`. Inspect the two studio renders, then inspect the decoded GLB in `python3 car.py view`. Check orientation, wheel contacts, part labels, hinges, plausible panel travel, cockpit visibility, lamp depth, glass edges, shadows and silhouette. Use `tools/ao_density.py` and `tools/model_look.py` on the saved Blender file for shading issues. Investigate flags in context. Repeat photo matching with `--source blend` and compare against withheld views.
 
-Run `python3 car.py check <id>` and the relevant tests. Read measured dimensions, primitives and part origins from asset.json. Report deviations, triangle counts, sizes and any unresolved limitations. Provide the source folder, Blender file, both GLBs, shadow mask and preview paths. Only claim validation actually performed. Further engine integration is separate work.
+Look at close crops of every corner where parts meet, beside the photo at the same scale. Full-car views hide crumpled corners, steps and slivers. Before judging a render, confirm that it opened the file you just built: drafts are in `build/drafts/<id>/`, final builds in `build/final/<id>/`. After the last source edit, rerun the final build and every check, including panel clearance.
+
+Run `python3 car.py check <id>` and the relevant tests. Read measured dimensions, primitives and part origins from asset.json. Report deviations, triangle counts, sizes and any unresolved limitations. Keep the traced points, cameras and fitting scripts with the car's source or references, so the surface can be fitted again. A temporary folder loses them. Provide the source folder, Blender file, both GLBs, shadow mask and preview paths. Only claim validation actually performed. Further engine integration is separate work.
