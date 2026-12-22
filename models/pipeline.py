@@ -1,6 +1,7 @@
 """Headless Blender assembly, Cycles baking, glTF 2.0 export and studio renders."""
 import argparse
 import bpy, bmesh, sys, math, time
+import numpy as np
 from pathlib import Path
 from mathutils import Vector, Matrix
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -108,6 +109,26 @@ def join_clear(pairs):
         bpy.ops.object.select_all(action='DESELECT'); cover.select_set(True); o.select_set(True)
         bpy.context.view_layer.objects.active = o; bpy.ops.object.join()
 
+def pad_islands(img, pixels):
+    """Grow every baked island into the free texels round it, never into another island.
+
+    Cycles pads one assembly at a time and paints over the assemblies already baked in the shared
+    atlas, which leaves dark dashes along the shut lines. Alpha marks the texels that were baked.
+    """
+    w, h = img.size
+    px = np.empty(w * h * 4, np.float32); img.pixels.foreach_get(px)
+    px = np.pad(px.reshape(h, w, 4), ((1, 1), (1, 1), (0, 0)))
+    value, full = px[..., :3] * (px[..., 3:] > .5), px[..., 3] > .5
+    around = [(y, x) for y in (-1, 0, 1) for x in (-1, 0, 1) if y or x]
+    for _ in range(pixels):
+        near = sum(np.roll(full, k, (0, 1)).astype(np.float32) for k in around)
+        total = sum(np.roll(value, k, (0, 1)) for k in around)
+        grow = ~full & (near > 0)
+        grow[[0, -1]] = False; grow[:, [0, -1]] = False
+        value[grow] = total[grow] / near[grow, None]; full |= grow
+    px[..., :3] = np.where(full[..., None], value, 1); px[..., 3] = 1
+    img.pixels.foreach_set(px[1:-1, 1:-1].ravel()); img.update()
+
 def bake_ao(objs, kind, car, size=2048, samples=96):
     """Shared UV atlas across every assembly, then one Cycles AO bake into it."""
     scene = bpy.context.scene
@@ -131,7 +152,7 @@ def bake_ao(objs, kind, car, size=2048, samples=96):
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.pack_islands(margin=.0015, rotate=True, shape_method='CONCAVE', margin_method='FRACTION')
     bpy.ops.object.mode_set(mode='OBJECT')
-    img = bpy.data.images.new(f'AO {kind}', size, size, alpha=False, float_buffer=False); img.generated_color = (1, 1, 1, 1)
+    img = bpy.data.images.new(f'AO {kind}', size, size, alpha=True, float_buffer=False); img.generated_color = (1, 1, 1, 1)
     group = ao_output_group(); mats = {m for o in objs for m in o.data.materials if m}
     for m in mats:
         nt = m.node_tree
@@ -147,7 +168,8 @@ def bake_ao(objs, kind, car, size=2048, samples=96):
     for o in objs + [cover for cover, _ in clear]: o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
     t = time.time()
-    bpy.ops.object.bake(type='AO', margin=8, margin_type='EXTEND', use_clear=True)
+    bpy.ops.object.bake(type='AO', margin=0, use_clear=True)
+    pad_islands(img, 8)
     print(f'  AO bake {time.time() - t:.0f}s' + (f' ({len(clear)} clear cover piece(s) left out as occluders)' if clear else ''))
     join_clear(clear)
     bpy.data.objects.remove(ground, do_unlink=True)

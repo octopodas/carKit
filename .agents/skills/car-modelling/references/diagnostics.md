@@ -92,6 +92,12 @@ The coupe's `Engine cover` had always been baked that way (the table said `Engin
 visible. `ao_density.py` flags it (checked against the model before the fix), and `model_look.py --look ao,matcap`
 separates a bake smear (in `ao`, not in `matcap`) from a shading one (in both).
 
+**A second cause, fixed 2026-12-22.** Panels at full density still showed dark dashes beside their shut lines. Cycles bakes
+one assembly at a time and pads each by 8 texels, but the islands lie about 3 apart, so later assemblies painted over the
+edges of earlier ones. On the four-door concept's bumper the edge texels read .18 to .33 where rays gave .98 to 1.0.
+`pipeline.pad_islands` now pads once, after all assemblies are baked, into free texels only; the same texels read .95 to
+.98. Cars built before that keep the dashes until their next final build.
+
 ## 4. Worked example: the van, from photographs to a skin (2026-10-10)
 
 The reference: two studio photographs on a white backdrop, a side view (1920 × 1080) and a front three-quarter view
