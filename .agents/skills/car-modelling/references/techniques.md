@@ -155,8 +155,10 @@ stop with an error. Do not reuse the name `loft` for a helper.
 | Soft ripples in a fitted panel | The correction's grid is finer than the picks are accurate, or only the correction was smoothed | Zebra, and curvature along the panel | Coarser grid, smoothness on the finished surface, fewer doubtful picks |
 | Specks, a tear or a sawtooth line in smooth paint | A displacement switches on abruptly, or its table disagrees with the surface it sits on | Print the displacement either side of the edge; cast a ray at the pixel | Fade it to zero smoothly; read its base height from the surface itself |
 | One dark vertex on clean paint | A wrong normal or an AO texel, not a dent | Cast a ray at the pixel, then `model_look.py --look ao,matcap` | Fix that normal or bake; leave the surface alone |
+| Dark dashes along a shut line in the viewer, on a panel with full atlas density | The atlas, not the gap: something wrote over the panel's edge texels | Baked value at the spot against the share of rays that escape from it within the bake distance (`world.light_settings.distance`) | Correct the bake, not the mesh. `pipeline.pad_islands` pads all assemblies together, because Cycles pads one at a time and paints over its neighbours |
 | A dark mark that appears in one view only | Possibly a reflection of the car itself, such as its mirror | Reflect the view ray and see which part it hits | Leave it, or correct the slope there |
 | A crumpled corner or step where two lofted parts meet | Each part snapped to the other's nearest point, or computed the shared corner on its own | Close crop from two sides; largest gap between the edges | Give both parts the same edge points and stations, including the exact corner |
+| The edge of a wheel opening jumps where body, sill or bumper meet | Each part ends on its own curve, or a later displacement moves them in different directions | Rays square to the side, just above and below the seam | End every part on one named curve; displace them all the same way |
 | A flap or sliver that survives rebuilding the part | It belongs to another part | Cast a ray at the pixel and print the object's name | Fix the part named, often a leftover region of the cut |
 | Cabin or floor pieces swing with a door | A detail function left the wrong assembly selected | Open each panel; run the clearance check | Select the assembly explicitly at the start of each function |
 | A faceted highlight that no mesh change moves | Unknown (open): perhaps the reflected object, perhaps the 256 px probe | viewer shots with both meshes | Compare lighting environments |
@@ -170,6 +172,12 @@ stop with an error. Do not reuse the name `loft` for a helper.
   made the car 54 mm too wide. Place anything that stands off the body from two views, and check it in a third.
 - **A photograph that disagrees needs an explanation.** Check the line in the others before lowering its weight. The fault
   may be the pick (a tyre edge taken for the paint, the far leg of a wheel arch for the near one) or that one camera.
+- **One opening, one curve.** On the four-door concept the skin, sills, nose and bumper each had their own line at the
+  wheels and stepped by up to 12 mm. Sharing one traced curve still left 5 mm: the flare moved the skin along its normal
+  and the other parts straight inwards. Moving every part the same way brought the outer edges within 0.1 mm.
+- **Measure the edge people see.** The nearest mesh vertex in each height band gave that bumper step as 2.0 mm; rays cast
+  from the side gave 12.4 mm. Skip the seam's own height, where a ray passes through the gap. Try a new measuring script
+  on a fault you can already see before trusting it on the repair.
 - **Fit a correction against the uncorrected surface.** A script that read its baseline from the exported file counted
   the correction twice on its second run. Keep the raw and corrected surfaces separate by name.
 - **Moving a control point moves its neighbours.** Straightening a rear window that way dented the pillar beside it. Use a
